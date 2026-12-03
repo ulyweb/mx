@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MX-25.3 KDE Custom ISO // Ventoy Full-Automation Telemetry Console</title>
+  <style>
+    :root {
+      --bg-canvas: #070b12;
+      --bg-surface: #0e1522;
+      --bg-card: #121b2c;
+      --bg-card-hover: #162238;
+      --bg-code: #080d16;
+      --border-subtle: #1f2d45;
+      --border-strong: #2e4366;
+      --text-primary: #e6eefb;
+      --text-secondary: #9fb0cc;
+      --text-muted: #687b9c;
+      --accent-cyan: #06b6d4;
+      --accent-blue: #3b82f6;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-violet: #8b5cf6;
+      --glow-cyan: rgba(6, 182, 212, 0.18);
+      --glow-emerald: rgba(16, 185, 129, 0.16);
+      --glow-amber: rgba(245, 158, 11, 0.16);
+      --glow-rose: rgba(244, 63, 94, 0.16);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", "Fira Code", Menlo, Monaco, Consolas, monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    body.light-theme {
+      --bg-canvas: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --bg-code: #0f172a;
+      --border-subtle: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(6, 182, 212, 0.08), transparent 36%),
+        radial-gradient(circle at 88% 8%, rgba(59, 130, 246, 0.07), transparent 32%),
+        linear-gradient(rgba(31, 45, 69, 0.18) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(31, 45, 69, 0.18) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    body.light-theme { background-image: none; }
+
+    /* Top Telemetry Navbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(11, 17, 29, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    body.light-theme .topbar { background: rgba(255, 255, 255, 0.94); }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.22), rgba(16, 185, 129, 0.22));
+      border: 1px solid rgba(6, 182, 212, 0.5);
+      display: grid;
+      place-items: center;
+      color: var(--accent-cyan);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 14px;
+      box-shadow: 0 0 18px var(--glow-cyan);
+    }
+
+    .brand-title h1 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title p {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--glow-emerald);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: var(--accent-emerald);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .topbar-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .clock-chip {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { border-color: var(--accent-cyan); background: var(--bg-card-hover); color: var(--accent-cyan); }
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.24), rgba(16, 185, 129, 0.24));
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+    }
+    body.light-theme .btn-primary { color: #047857; }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.36), rgba(16, 185, 129, 0.36));
+      border-color: var(--accent-emerald);
+      color: #a7f3d0;
+    }
+    body.light-theme .btn-primary:hover { color: #065f46; }
+    .btn-danger:hover { border-color: var(--accent-rose); color: var(--accent-rose); }
+
+    .container { max-width: 1420px; margin: 0 auto; padding: 20px 24px 64px; }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 12px;
+    }
+
+    .tab-btn {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { color: var(--text-primary); background: var(--bg-card); border-color: var(--border-subtle); }
+    .tab-btn.active { color: var(--accent-cyan); background: var(--glow-cyan); border-color: rgba(6, 182, 212, 0.45); }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--kpi-accent, var(--accent-cyan));
+    }
+
+    .kpi-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kpi-value { font-family: var(--font-mono); font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+    .kpi-sub { font-size: 12px; color: var(--text-secondary); }
+
+    .progress-track { width: 100%; height: 7px; background: rgba(148, 163, 184, 0.15); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-cyan), var(--accent-emerald)); border-radius: 999px; transition: width 0.3s ease; }
+
+    /* Ventoy Quick-Launch Banner */
+    .hero-panel {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.09), rgba(16, 185, 129, 0.07));
+      border: 1px solid rgba(6, 182, 212, 0.38);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .hero-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .hero-step {
+      background: rgba(8, 13, 22, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    body.light-theme .hero-step { background: rgba(255, 255, 255, 0.85); }
+
+    .hero-step .num {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .hero-step h3 { font-size: 13.5px; margin-bottom: 4px; }
+    .hero-step p { font-size: 12px; color: var(--text-secondary); }
+
+    /* Alerts */
+    .alerts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .alert-card {
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      border: 1px solid;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .alert-card.danger { background: rgba(244, 63, 94, 0.08); border-color: rgba(244, 63, 94, 0.4); }
+    .alert-card.warning { background: rgba(245, 158, 11, 0.08); border-color: rgba(245, 158, 11, 0.4); }
+    .alert-card.info { background: rgba(6, 182, 212, 0.08); border-color: rgba(6, 182, 212, 0.4); }
+
+    .alert-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    .alert-card.danger .alert-badge { background: rgba(244, 63, 94, 0.2); color: var(--accent-rose); border: 1px solid rgba(244, 63, 94, 0.4); }
+    .alert-card.warning .alert-badge { background: rgba(245, 158, 11, 0.2); color: var(--accent-amber); border: 1px solid rgba(245, 158, 11, 0.4); }
+    .alert-card.info .alert-badge { background: rgba(6, 182, 212, 0.2); color: var(--accent-cyan); border: 1px solid rgba(6, 182, 212, 0.4); }
+
+    .alert-body h3 { font-size: 13.5px; font-weight: 700; margin-bottom: 4px; }
+    .alert-body p { font-size: 12.5px; color: var(--text-secondary); }
+
+    /* Panels */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .panel-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-transform: uppercase;
+      font-family: var(--font-mono);
+    }
+
+    .panel-title .dot { width: 8px; height: 8px; border-radius: 2px; background: var(--accent-cyan); }
+    .panel-meta { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); }
+
+    /* Configurator Grid */
+    .cfg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .cfg-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-code);
+      border: 1px solid var(--border-subtle);
+      color: #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    body.light-theme .toggle-pill { background: #f8fafc; color: #0f172a; }
+    .toggle-pill input { accent-color: var(--accent-emerald); cursor: pointer; }
+
+    /* Main Split Layout */
+    .layout-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) { .layout-split { grid-template-columns: 1fr; } }
+
+    /* Step Cards */
+    .step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .step-card:hover { border-color: var(--border-strong); }
+    .step-card.completed { border-color: rgba(16, 185, 129, 0.45); box-shadow: inset 3px 0 0 var(--accent-emerald); }
+
+    .step-header {
+      padding: 13px 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.015);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .step-left { display: flex; align-items: flex-start; gap: 12px; }
+    .step-check {
+      appearance: none;
+      width: 20px; height: 20px; min-width: 20px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 5px;
+      background: var(--bg-code);
+      cursor: pointer;
+      margin-top: 2px;
+      position: relative;
+    }
+
+    .step-check:checked { background: var(--accent-emerald); border-color: var(--accent-emerald); }
+    .step-check:checked::after {
+      content: "✓";
+      position: absolute;
+      color: #04130d;
+      font-weight: 900;
+      font-size: 13px;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -52%);
+    }
+
+    .step-num { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--accent-cyan); letter-spacing: 0.06em; text-transform: uppercase; }
+    .step-title { font-size: 14.5px; font-weight: 700; margin-top: 2px; }
+
+    .phase-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(6, 182, 212, 0.12);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      white-space: nowrap;
+    }
+
+    .step-card.completed .phase-tag { background: var(--glow-emerald); color: var(--accent-emerald); border-color: rgba(16, 185, 129, 0.4); }
+    .step-body { padding: 14px 16px; }
+    .step-desc { font-size: 13.2px; color: var(--text-secondary); margin-bottom: 10px; }
+    .step-desc strong { color: var(--text-primary); }
+
+    /* Code Blocks */
+    .code-wrap {
+      background: var(--bg-code);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      margin: 10px 0 12px;
+      overflow: hidden;
+    }
+
+    .code-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid #1a2538;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #8599ba;
+    }
+
+    .code-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .copy-btn {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      background: rgba(6, 182, 212, 0.14);
+      color: #38bdf8;
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      border-radius: 4px;
+      padding: 4px 9px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .copy-btn:hover { background: rgba(6, 182, 212, 0.28); }
+    .copy-btn.copied { background: rgba(16, 185, 129, 0.24); color: #34d399; border-color: rgba(16, 185, 129, 0.55); }
+    .copy-btn.dl { background: rgba(16, 185, 129, 0.16); color: #34d399; border-color: rgba(16, 185, 129, 0.4); }
+    .copy-btn.dl:hover { background: rgba(16, 185, 129, 0.3); }
+
+    pre {
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.52;
+      color: #dbeafe;
+    }
+
+    pre.script-viewer { max-height: 540px; overflow-y: auto; }
+
+    code.inline {
+      font-family: var(--font-mono);
+      font-size: 11.8px;
+      background: rgba(56, 189, 248, 0.12);
+      color: #38bdf8;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+    }
+
+    body.light-theme code.inline { background: #e2e8f0; color: #0369a1; border-color: #cbd5e1; }
+
+    .verify-box {
+      background: rgba(16, 185, 129, 0.06);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 12.3px;
+      color: var(--text-secondary);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .verify-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent-emerald);
+      background: rgba(16, 185, 129, 0.16);
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); }
+    table { width: 100%; border-collapse: collapse; font-size: 12.6px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border-subtle); vertical-align: top; }
+    th { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); background: rgba(255, 255, 255, 0.025); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(6, 182, 212, 0.03); }
+
+    .status-pill { display: inline-block; font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+    .pill-green { background: var(--glow-emerald); color: var(--accent-emerald); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .pill-cyan  { background: var(--glow-cyan); color: var(--accent-cyan); border: 1px solid rgba(6, 182, 212, 0.35); }
+    .pill-amber { background: var(--glow-amber); color: var(--accent-amber); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .pill-rose  { background: var(--glow-rose); color: var(--accent-rose); border: 1px solid rgba(244, 63, 94, 0.35); }
+
+    /* Sidebar */
+    .sidebar { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 16px; }
+    .widget { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 15px; }
+    .widget-title {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .ring-wrap { display: flex; align-items: center; gap: 16px; }
+    .ring-svg { width: 78px; height: 78px; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: rgba(148, 163, 184, 0.16); stroke-width: 7; }
+    .ring-fg { fill: none; stroke: var(--accent-emerald); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 201; stroke-dashoffset: 201; transition: stroke-dashoffset 0.35s ease; }
+    .ring-stats .big { font-family: var(--font-mono); font-size: 24px; font-weight: 700; }
+    .ring-stats .small { font-size: 12px; color: var(--text-secondary); }
+
+    .input-row { margin-bottom: 8px; }
+    .input-row label { display: block; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; }
+    .text-input, .select-input {
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-code);
+      color: #e6eefb;
+      outline: none;
+    }
+    .text-input:focus, .select-input:focus { border-color: var(--accent-cyan); }
+
+    .log-console {
+      background: var(--bg-code);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      height: 195px;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.5;
+      color: #93c5fd;
+    }
+    .log-entry { margin-bottom: 4px; }
+    .log-ts { color: #64748b; }
+    .log-ok { color: #34d399; }
+    .log-info { color: #38bdf8; }
+    .log-warn { color: #fbbf24; }
+
+    .qa-item { display: flex; align-items: center; gap: 10px; padding: 7px 6px; border-bottom: 1px solid var(--border-subtle); font-size: 12.2px; }
+    .qa-item:last-child { border-bottom: none; }
+    .qa-item label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+
+    .search-box {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-code);
+      color: #e6eefb;
+      width: 240px;
+    }
+
+    .stacked-bar { display: flex; height: 15px; border-radius: 6px; overflow: hidden; background: var(--bg-code); border: 1px solid var(--border-subtle); margin-bottom: 10px; }
+    .seg { height: 100%; }
+    .seg-base { width: 58%; background: #06b6d4; }
+    .seg-kvm  { width: 12%; background: #3b82f6; }
+    .seg-brw  { width: 19%; background: #8b5cf6; }
+    .seg-sec  { width: 4%;  background: #10b981; }
+    .seg-py   { width: 7%;  background: #f59e0b; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 11.8px; font-family: var(--font-mono); color: var(--text-secondary); }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { width: 10px; height: 10px; border-radius: 2px; }
+
+    .hidden-section { display: none !important; }
+
+    @media print {
+      .topbar-controls, .nav-tabs, .copy-btn, .sidebar { display: none !important; }
+      body { background: #fff; color: #000; }
+      .layout-split { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP TELEMETRY BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">MX</div>
+      <div class="brand-title">
+        <h1>
+          MX-25.3 KDE // VENTOY LIVE AUTO-BUILDER &amp; TELEMETRY
+          <span class="live-pill"><span class="pulse-dot"></span>EMBEDDED BASH ENGINE</span>
+        </h1>
+        <p>VENTOY LIVE BOOT → GITHUB RAW HTML → 1-CMD EXTRACT OR DOWNLOAD .SH → FULL UPGRADE + CUSTOM USER + MX-SNAPSHOT CLI</p>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <span class="clock-chip" id="liveClock">LOCAL --:--:--</span>
+      <button class="btn btn-primary" id="topDownloadSh">⬇ DOWNLOAD .SH SCRIPT</button>
+      <button class="btn" id="themeToggle">☀ LIGHT</button>
+      <button class="btn" id="exportReport">⬇ REPORT</button>
+      <button class="btn btn-danger" id="resetProgress">↺ RESET</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- NAVIGATION TABS -->
+    <nav class="nav-tabs" aria-label="Dashboard Views">
+      <button class="tab-btn active" data-view="all">ALL TELEMETRY</button>
+      <button class="tab-btn" data-view="automation">EMBEDDED AUTOMATION SCRIPT</button>
+      <button class="tab-btn" data-view="pipeline">STAGE-BY-STAGE TRACKER (1–9)</button>
+      <button class="tab-btn" data-view="packages">PACKAGE &amp; REPO MATRIX</button>
+    </nav>
+
+    <!-- VENTOY QUICK-LAUNCH WORKFLOW HERO -->
+    <section class="hero-panel">
+      <div class="hero-top">
+        <div class="panel-title"><span class="dot"></span>VENTOY PHYSICAL LAPTOP → GITHUB → FULL AUTOMATION WORKFLOW</div>
+        <div class="code-actions">
+          <button class="copy-btn dl" id="heroDownloadSh">⬇ DOWNLOAD CONFIGURED .SH</button>
+          <button class="copy-btn" data-copy-target="code-github-oneliner">COPY TERMINAL EXTRACTOR</button>
+        </div>
+      </div>
+
+      <div class="hero-steps">
+        <div class="hero-step">
+          <div class="num">STEP A // VENTOY BOOT</div>
+          <h3>Boot Stock MX-25.3 KDE Live</h3>
+          <p>Copy <code class="inline">MX-25.3_KDE_x64.iso</code> to your Ventoy USB, boot your laptop from Ventoy, and reach the live desktop (<code class="inline">demo</code> / <code class="inline">demo</code>).</p>
+        </div>
+        <div class="hero-step">
+          <div class="num">STEP B // FETCH FROM GITHUB</div>
+          <h3>Pull This Self-Contained HTML</h3>
+          <p>Save this HTML in your GitHub repo. Open it in the browser and click <strong>Download .sh</strong> — or pull it directly in Konsole via <code class="inline">curl</code>.</p>
+        </div>
+        <div class="hero-step">
+          <div class="num">STEP C // ONE-COMMAND RUN</div>
+          <h3>Execute Full Automation</h3>
+          <p>Run <code class="inline">sudo bash mx25-3-kde-ventoy-autobuilder.sh</code>. Enter your new default username &amp; password live (never stored on GitHub).</p>
+        </div>
+        <div class="hero-step">
+          <div class="num">STEP D // AUTO MX-SNAPSHOT</div>
+          <h3>Build Updated Custom ISO</h3>
+          <p>Script upgrades core + kernel, installs KVM/<code class="inline">virtiofsd</code>, KeePassXC, VeraCrypt, 3 browsers, <code class="inline">uv</code> Python 3.15, and packs your ISO with <code class="inline">mx-snapshot --cli -k</code>.</p>
+        </div>
+      </div>
+
+      <div class="code-wrap" style="margin-bottom: 0;">
+        <div class="code-toolbar">
+          <span>bash // Direct-from-GitHub 1-Line Extractor (Extracts &amp; Runs Embedded Bash Script Straight From This HTML File)</span>
+          <button class="copy-btn" data-copy-target="code-github-oneliner">COPY</button>
+        </div>
+        <pre id="code-github-oneliner"># Replace YOUR_USER/YOUR_REPO with your GitHub repo raw URL (or run sed on the local downloaded HTML file):
+curl -fsSL "https://raw.githubusercontent.com/YOUR_USER/YOUR_REPO/main/mx25-3-kde-ventoy-telemetry-dashboard.html" -o /tmp/mx-dashboard.html \
+  &amp;&amp; sed -n '/^# === MX_AUTOBUILD_SCRIPT_START ===$/,/^# === MX_AUTOBUILD_SCRIPT_END ===$/p' /tmp/mx-dashboard.html &gt; /tmp/mx25-3-kde-ventoy-autobuilder.sh \
+  &amp;&amp; chmod +x /tmp/mx25-3-kde-ventoy-autobuilder.sh \
+  &amp;&amp; sudo bash /tmp/mx25-3-kde-ventoy-autobuilder.sh</pre>
+      </div>
+    </section>
+
+    <!-- KPI TELEMETRY STRIP -->
+    <section class="kpi-grid">
+      <div class="kpi-card" style="--kpi-accent: var(--accent-emerald);">
+        <div class="kpi-label"><span>BUILD CHECKLIST</span><span id="kpiStepsBadge">0 / 9</span></div>
+        <div class="kpi-value" id="kpiPercent">0%</div>
+        <div class="kpi-sub">State persisted in browser</div>
+        <div class="progress-track"><div class="progress-fill" id="kpiProgressBar"></div></div>
+      </div>
+
+      <div class="kpi-card" style="--kpi-accent: var(--accent-cyan);">
+        <div class="kpi-label"><span>BASE LIVE IMAGE</span><span>VENTOY READY</span></div>
+        <div class="kpi-value">MX-25.3 KDE</div>
+        <div class="kpi-sub">Debian 13 Trixie + AHS · Auto-detects latest <code class="inline">-k</code> kernel</div>
+      </div>
+
+      <div class="kpi-card" style="--kpi-accent: var(--accent-violet);">
+        <div class="kpi-label"><span>NEW DEFAULT USER</span><span>SDDM AUTOLOGIN</span></div>
+        <div class="kpi-value" id="kpiUserDisplay">uly</div>
+        <div class="kpi-sub">sudo · libvirt · kvm · Preserve Accounts</div>
+      </div>
+
+      <div class="kpi-card" style="--kpi-accent: var(--accent-amber);">
+        <div class="kpi-label"><span>PYTHON RUNTIME</span><span>SIDE-BY-SIDE</span></div>
+        <div class="kpi-value">3.13 + 3.15</div>
+        <div class="kpi-sub">System 3.13 protected · 3.15 in <code class="inline">~/.local</code></div>
+      </div>
+
+      <div class="kpi-card" style="--kpi-accent: var(--accent-blue);">
+        <div class="kpi-label"><span>RECOMMENDED LAPTOP</span><span>VENTOY LIVE</span></div>
+        <div class="kpi-value">16GB+ RAM</div>
+        <div class="kpi-sub">External drive (exFAT/ext4) for ~4.5 GB ISO</div>
+      </div>
+    </section>
+
+    <!-- CRITICAL VENTOY & SAFETY GUARDRAILS -->
+    <section class="alerts-grid">
+      <div class="alert-card info">
+        <span class="alert-badge">VENTOY RAM</span>
+        <div class="alert-body">
+          <h3>Ventoy Live Storage &amp; Filesystem Rules</h3>
+          <p>Ventoy boots the ISO into a RAM overlay. Save the final <code class="inline">.iso</code> to a mounted drive formatted <strong>exFAT, ext4, or NTFS</strong> (never FAT32 — 4 GB limit). Point <code class="inline">--workdir</code> to an <strong>ext4/btrfs/xfs</strong> partition (or <code class="inline">/tmp</code> if laptop RAM ≥ 24 GB).</p>
+        </div>
+      </div>
+
+      <div class="alert-card danger">
+        <span class="alert-badge">PYTHON LOCK</span>
+        <div class="alert-body">
+          <h3>System Python 3.13 Remains Protected</h3>
+          <p>MX-25.3 relies on <code class="inline">/usr/bin/python3</code> (3.13) for <code class="inline">apt</code>, <code class="inline">virt-manager</code>, and MX Tools. The script installs <strong>Python 3.15</strong> via <code class="inline">uv</code> inside <code class="inline">/home/<span data-bind-user>uly</span>/.local</code> without touching system Python.</p>
+        </div>
+      </div>
+
+      <div class="alert-card warning">
+        <span class="alert-badge">ZERO SECRETS</span>
+        <div class="alert-body">
+          <h3>GitHub Safe + Clean-Room ISO OpSec</h3>
+          <p>Passwords are <strong>never embedded</strong> in this HTML or script — they are prompted securely via <code class="inline">read -rsp</code> on your laptop. Browsers and KeePassXC are never launched during the build, keeping <code class="inline">/home</code> clean.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ESTIMATED ISO PAYLOAD BREAKDOWN -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="dot"></span>ESTIMATED COMPRESSED ISO FOOTPRINT (ZSTD)</div>
+        <div class="panel-meta">TARGET OUTPUT: <span data-bind-iso>MX-25.3_KDE_custom.iso</span> (~4.0 – 5.0 GB)</div>
+      </div>
+      <div class="stacked-bar">
+        <div class="seg seg-base" title="MX-25.3 KDE + Debian 13 Core Updates (~2.6 GB)"></div>
+        <div class="seg seg-kvm"  title="KVM/QEMU + virt-manager + virtiofsd + OVMF/SWTPM (~550 MB)"></div>
+        <div class="seg seg-brw"  title="Chrome + Brave + Microsoft Edge (~850 MB)"></div>
+        <div class="seg seg-sec"  title="KeePassXC + VeraCrypt (~160 MB)"></div>
+        <div class="seg seg-py"   title="uv + Python 3.15 (~280 MB)"></div>
+      </div>
+      <div class="legend">
+        <span class="legend-item"><span class="swatch" style="background:#06b6d4"></span>MX-25.3 KDE + Core Updates (~2.6 GB)</span>
+        <span class="legend-item"><span class="swatch" style="background:#3b82f6"></span>KVM / virt-manager / virtiofsd (~550 MB)</span>
+        <span class="legend-item"><span class="swatch" style="background:#8b5cf6"></span>Chrome + Brave + Edge (~850 MB)</span>
+        <span class="legend-item"><span class="swatch" style="background:#10b981"></span>KeePassXC + VeraCrypt (~160 MB)</span>
+        <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>uv + Python 3.15 (~280 MB)</span>
+      </div>
+    </section>
+
+    <!-- MAIN TWO-COLUMN LAYOUT -->
+    <div class="layout-split">
+      <div class="primary-col">
+
+        <!-- EMBEDDED FULL-AUTOMATION BASH SCRIPT + CONFIGURATOR -->
+        <section id="sec-automation" class="panel" data-view-group="automation">
+          <div class="panel-header">
+            <div class="panel-title"><span class="dot"></span>EMBEDDED FULL-AUTOMATION BASH SCRIPT CONFIGURATOR</div>
+            <div class="panel-meta">LIVE SYNC → UPDATES SCRIPT &amp; .SH DOWNLOAD INSTANTLY</div>
+          </div>
+
+          <div class="cfg-grid">
+            <div class="input-row">
+              <label for="cfgUser">Default Custom Username</label>
+              <input type="text" id="cfgUser" class="text-input" value="uly" />
+            </div>
+            <div class="input-row">
+              <label for="cfgIso">Output ISO Filename</label>
+              <input type="text" id="cfgIso" class="text-input" value="MX-25.3_KDE_custom.iso" />
+            </div>
+            <div class="input-row">
+              <label for="cfgOutDir">Output Dir (blank = ask live)</label>
+              <input type="text" id="cfgOutDir" class="text-input" value="" placeholder="/media/demo/USB_DRIVE/iso" />
+            </div>
+            <div class="input-row">
+              <label for="cfgWorkDir">POSIX Workdir (blank = auto)</label>
+              <input type="text" id="cfgWorkDir" class="text-input" value="" placeholder="/tmp/mx-snapshot-work" />
+            </div>
+            <div class="input-row">
+              <label for="cfgComp">SquashFS Compression</label>
+              <select id="cfgComp" class="select-input">
+                <option value="zstd" selected>zstd (Fast &amp; Compact — Recommended)</option>
+                <option value="xz">xz (Smallest ISO — Slower)</option>
+                <option value="lz4">lz4 (Fastest Boot — Larger)</option>
+                <option value="gzip">gzip (Legacy Standard)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="cfg-toggles">
+            <label class="toggle-pill"><input type="checkbox" id="togVirt" checked /> KVM + virt-manager + virtiofsd</label>
+            <label class="toggle-pill"><input type="checkbox" id="togSec" checked /> KeePassXC + VeraCrypt (Debian 13)</label>
+            <label class="toggle-pill"><input type="checkbox" id="togBrw" checked /> Chrome + Brave + Edge</label>
+            <label class="toggle-pill"><input type="checkbox" id="togPy" checked /> uv + Python 3.15</label>
+            <label class="toggle-pill"><input type="checkbox" id="togZfs" /> Optional: ZFS + DKMS</label>
+            <label class="toggle-pill"><input type="checkbox" id="togSnap" checked /> Auto-run mx-snapshot --cli</label>
+          </div>
+
+          <div class="code-wrap">
+            <div class="code-toolbar">
+              <span>bash // mx25-3-kde-ventoy-autobuilder.sh (Embedded Full Automation Payload)</span>
+              <div class="code-actions">
+                <button class="copy-btn dl" id="btnDownloadSh">⬇ DOWNLOAD .SH</button>
+                <button class="copy-btn" data-copy-target="liveScriptPreview">COPY FULL SCRIPT</button>
+              </div>
+            </div>
+            <pre id="liveScriptPreview" class="script-viewer"></pre>
+          </div>
+        </section>
+
+        <!-- STAGE-BY-STAGE TELEMETRY TRACKER -->
+        <section id="sec-pipeline" data-view-group="pipeline">
+          <div class="panel-header" style="border-bottom:none; margin-bottom:10px; padding-bottom:0;">
+            <div class="panel-title"><span class="dot"></span>AUTOMATED PIPELINE TELEMETRY TRACKER (PHASES 1–9)</div>
+            <div class="panel-meta">CHECK OFF PHASES AS SCRIPT PROGRESSES ON YOUR LAPTOP</div>
+          </div>
+
+          <article class="step-card" data-step="1">
+            <div class="step-header">
+              <div class="step-left">
+                <input type="checkbox" class="step-check" data-step-check="1" />
+                <div>
+                  <div class="step-num">PHASE 01 // VENTOY LIVE BOOT &amp; PREFLIGHT</div>
+                  <h2 class="step-title">Boot MX-25.3_KDE_x64.iso from Ventoy &amp; Verify RAM / External Drive</h2>
+                </div>
+              </div>
+              <span class="phase-tag">VENTOY BOOT</span>
+            </div>
+            <div class="step-body">
+              <p class="step-desc">Select <code class="inline">MX-25.3_KDE_x64.iso</code> in your Ventoy menu. Connect Wi-Fi/Ethernet and mount an external USB or local partition (exFAT/ext4/NTFS) to store the finished custom ISO. Script automatically inspects RAM and root overlay free space.</p>
+              <div class="verify-box"><span class="verify-label">AUTO-CHECK</span><div>Script prints <code class="inline">Detected RAM</code>, <code class="inline">Root (/) Free Space</code>, and <code class="inline">lsblk</code> partitions before touching APT.</div></div>
+            </div>
+          </article>
+
+          <article class="step-card" data-step="2">
+            <div class="step-header">
+              <div class="step-left">
+                <input type="checkbox" class="step-check" data-step-check="2" />
+                <div>
+                  <div class="step-num">PHASE 02 // CUSTOM DEFAULT USER ACCOUNT</div>
+                  <h2 class="step-title">Create <code class="inline" data-bind-user>uly</code>, Prompt Password Live &amp; Switch SDDM Autologin</h2>
+                </div>
+              </div>
+              <span class="phase-tag">USER + SDDM</span>
+            </div>
+            <div class="step-body">
+              <p class="step-desc">Creates your custom account, securely sets password via interactive prompt, seeds clean <code class="inline">/etc/skel</code> defaults, writes <code class="inline">/etc/sddm.conf.d/99-custom-default-user.conf</code> to boot Plasma straight into <code class="inline" data-bind-user>uly</code>, and configures <code class="inline">/etc/adduser.conf</code>.</p>
+              <div class="verify-box"><span class="verify-label">AUTO-CHECK</span><div><code class="inline">id -Gn <span data-bind-user>uly</span></code> includes <code class="inline">sudo</code>, <code class="inline">libvirt</code>, and <code class="inline">kvm</code>.</div></div>
+            </div>
+          </article>
+
+          <article class="step-card" data-step="3">
+            <div class="step-header">
+              <div class="step-left">
+                <input type="checkbox" class="step-check" data-step-check="3" />
+                <div>
+                  <div class="step-num">PHASE 03 // CORE UPGRADE + VIRTUALIZATION STACK</div>
+                  <h2 class="step-title">Full-Upgrade Debian 13 + MX AHS &amp; Install KVM / virt-manager / virtiofsd / KeePassXC</h2>
+                </div>
+              </div>
+              <span class="phase-tag">CORE + KVM</span>
+            </div>
+            <div class="step-body">
+              <p class="step-desc">Runs non-interactive <code class="inline">apt-get full-upgrade -y</code>, installs <code class="inline">virt-manager</code>, <code class="inline">qemu-system-x86</code>, <code class="inline">libvirt-daemon-system</code>, standalone <code class="inline">virtiofsd</code>, <code class="inline">ovmf</code>, <code class="inline">swtpm</code>, and <code class="inline">keepassxc</code>, and enables libvirt default NAT autostart.</p>
+              <div class="verify-box"><span class="verify-label">AUTO-CHECK</span><div>Handles both <code class="inline">systemd</code> and <code class="inline">sysvinit</code> init checks automatically.</div></div>
+            </div>
+          </article>
+
+          <article class="step-card" data-step="4">
+            <div class="step-header">
+              <div class="step-left">
+                <input type="checkbox" class="step-check" data-step-check="4" />
+                <div>
+                  <div class="step-num">PHASE 04 // VERACRYPT AUTO-RESOLVER</div>
+                  <h2 class="step-title">Fetch &amp; Install Latest Official Debian 13 VeraCrypt GUI <code class="inline">.deb</code></h2>
+                </div>
+              </div>
+              <span class="phase-tag">SECURITY</span>
+            </div>
+            <div class="step-body">
+              <p class="step-desc">Queries the official VeraCrypt GitHub Releases API (with automatic fallback to <code class="inline">veracrypt.io/en/Downloads.html</code> or pre-downloaded local <code class="inline">.deb</code>) to install the latest <code class="inline">Debian-13-amd64.deb</code> via <code class="inline">apt-get</code>.</p>
+              <div class="verify-box"><span class="verify-label">AUTO-CHECK</span><div><code class="inline">veracrypt --version</code> prints current release and removes temporary <code class="inline">.deb</code>.</div></div>
+            </div>
+          </article>
+
+          <article class="step-card" data-step="5">
+            <div class="step-header">
+              <div class="step-left">
+                <input type="checkbox" class="step-check" data-step-check="5" />
+                <div>
+                  <div class="step-num">PHASE 05 // OFFICIAL BROWSER APT REPOS</div>
+                  <h2 class="step-title">Install Google Chrome, Brave Browser &amp; Microsoft Edge Stable</h2>
+                </div>
+              </div>
+              <span class="phase-tag">BROWSERS</span>
+            </div>
+            <div class="step-body">
+              <p class="step-desc">Imports scoped vendor GPG keyrings into <code class="inline">/usr/share/keyrings/</code> for Chrome, Brave (DEB822), and Microsoft Edge so all three browsers stay updated through standard <code class="inline">apt</code> upgrades without ever launching them in the build session.</p>
+              <div class="verify-box"><span class="verify-label">AUTO-CHECK</span><div>All three <code class="inline">--version</code> checks succeed with zero <code class="inline">~/.config</code> profile bloat.</div></div>
+            </div>
+          </article>
+
+          <article class="step-card" data-step="6">
+            <div class="step-header">
+              <div class="step-left">
+                <input type="checkbox" class="step-check" data-step-check="6" />
+                <div>
+                  <div class="step-num">PHASE 06 // ISOLATED PYTHON 3.15 RUNTIME</div>
+                  <h2 class="step-title">Install <code class="inline">uv</code> + Python 3.15 Under <code class="inline" data-bind-user>uly</code> (System Python 3.13 Untouched)</h2>
+                </div>
+              </div>
+              <span class="phase-tag">PYTHON</span>
+            </div>
+            <div class="step-body">
+              <p class="step-desc">Executes <code class="inline">uv</code> installer as <code class="inline" data-bind-user>uly</code>, installs standalone Python 3.15 inside <code class="inline">/home/<span data-bind-user>uly</span>/.local</code>, and exports <code class="inline">$HOME/.local/bin</code> in <code class="inline">.bashrc</code> and <code class="inline">.profile</code>.</p>
+              <div class="verify-box"><span class="verify-label">AUTO-CHECK</span><div><code class="inline">/usr/bin/python3</code> stays <code class="inline">3.13.x</code> while <code class="inline">python3.15</code> resolves <code class="inline">3.15.x</code>.</div></div>
+            </div>
+          </article>
+
+          <article class="step-card" data-step="7">
+            <div class="step-header">
+              <div class="step-left">
+                <input type="checkbox" class="step-check" data-step-check="7" />
+                <div>
+                  <div class="step-num">PHASE 07 // CLEAN-ROOM SANITIZATION</div>
+                  <h2 class="step-title">Purge APT Archives, Temp Installers &amp; Shell Histories</h2>
+                </div>
+              </div>
+              <span class="phase-tag">SANITIZE</span>
+            </div>
+            <div class="step-body">
+              <p class="step-desc">Runs <code class="inline">apt-get autoremove</code> + <code class="inline">apt-get clean</code>, sweeps any accidental browser profile directories, and wipes bash history while preserving <code class="inline">~/.local</code>.</p>
+              <div class="verify-box"><span class="verify-label">AUTO-CHECK</span><div>Zero leftover <code class="inline">.deb</code> files or browser caches before compression.</div></div>
+            </div>
+          </article>
+
+          <article class="step-card" data-step="8">
+            <div class="step-header">
+              <div class="step-left">
+                <input type="checkbox" class="step-check" data-step-check="8" />
+                <div>
+                  <div class="step-num">PHASE 08 // MX-SNAPSHOT CLI WITH AUTO-KERNEL (-k)</div>
+                  <h2 class="step-title">Package Custom ISO with Newly Upgraded Kernel (No Reboot Needed)</h2>
+                </div>
+              </div>
+              <span class="phase-tag">SNAPSHOT</span>
+            </div>
+            <div class="step-body">
+              <p class="step-desc">Auto-detects the newest installed <code class="inline">/boot/vmlinuz-*</code> from Phase 3 and passes <code class="inline">-k "$TARGET_KERNEL"</code> to <code class="inline">mx-snapshot --cli</code> in <strong>Preserve Accounts</strong> mode, saving both <code class="inline" data-bind-iso>MX-25.3_KDE_custom.iso</code> and its <code class="inline">.md5</code> checksum to your chosen drive. Also offers Option [2] to pause if you want to switch to <code class="inline" data-bind-user>uly</code> and delete <code class="inline">demo</code> first.</p>
+              <div class="verify-box"><span class="verify-label">AUTO-CHECK</span><div>Outputs verified hybrid BIOS/UEFI <code class="inline">.iso</code> + <code class="inline">.md5</code> ready to drop directly back onto your Ventoy USB!</div></div>
+            </div>
+          </article>
+
+          <article class="step-card" data-step="9">
+            <div class="step-header">
+              <div class="step-left">
+                <input type="checkbox" class="step-check" data-step-check="9" />
+                <div>
+                  <div class="step-num">PHASE 09 // VENTOY RE-BOOT SMOKE TEST</div>
+                  <h2 class="step-title">Copy New Custom ISO to Ventoy USB &amp; Boot-Verify</h2>
+                </div>
+              </div>
+              <span class="phase-tag">QA VERIFY</span>
+            </div>
+            <div class="step-body">
+              <p class="step-desc">Copy <code class="inline" data-bind-iso>MX-25.3_KDE_custom.iso</code> onto your Ventoy partition (or test in QEMU/VirtualBox), boot it, and confirm auto-login as <code class="inline" data-bind-user>uly</code> with every app and zero pending APT updates.</p>
+              <div class="verify-box"><span class="verify-label">VERIFY</span><div><code class="inline">whoami &amp;&amp; groups &amp;&amp; uname -r &amp;&amp; python3.15 --version &amp;&amp; apt list --upgradable</code></div></div>
+            </div>
+          </article>
+        </section>
+
+        <!-- PACKAGE & REPO MATRIX -->
+        <section id="sec-packages" class="panel" data-view-group="packages">
+          <div class="panel-header">
+            <div class="panel-title"><span class="dot"></span>AUTOMATED PACKAGE, REPO &amp; RUNTIME TELEMETRY MATRIX</div>
+            <input type="text" class="search-box" id="pkgSearch" placeholder="Filter packages / repos..." />
+          </div>
+          <div class="table-wrap">
+            <table id="pkgTable">
+              <thead>
+                <tr>
+                  <th>Component</th>
+                  <th>Source / Channel</th>
+                  <th>Automation Handling</th>
+                  <th>Future Updates</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>MX-25.3 KDE Core &amp; Kernel</strong></td>
+                  <td>Debian 13 Trixie + MX AHS</td>
+                  <td><code class="inline">apt-get full-upgrade -y</code> + auto <code class="inline">mx-snapshot -k</code> newest kernel</td>
+                  <td><code class="inline">apt full-upgrade</code></td>
+                  <td><span class="status-pill pill-cyan">AUTO-SYNCED</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Custom Default User</strong></td>
+                  <td><code class="inline">useradd</code> + SDDM Drop-In</td>
+                  <td>Creates <code class="inline" data-bind-user>uly</code>, prompts password live, sets SDDM autologin</td>
+                  <td>Preserved in ISO</td>
+                  <td><span class="status-pill pill-green">DEFAULT USER</span></td>
+                </tr>
+                <tr>
+                  <td><strong>KVM / virt-manager / virtiofs</strong></td>
+                  <td>Debian 13 APT</td>
+                  <td><code class="inline">virt-manager</code>, <code class="inline">qemu-system-x86</code>, <code class="inline">libvirt-daemon-system</code>, <code class="inline">virtiofsd</code>, <code class="inline">ovmf</code>, <code class="inline">swtpm</code></td>
+                  <td><code class="inline">apt</code></td>
+                  <td><span class="status-pill pill-green">AUTO-UPDATES</span></td>
+                </tr>
+                <tr>
+                  <td><strong>KeePassXC</strong></td>
+                  <td>Debian 13 APT</td>
+                  <td>Installed via <code class="inline">apt-get install -y keepassxc</code></td>
+                  <td><code class="inline">apt</code></td>
+                  <td><span class="status-pill pill-green">AUTO-UPDATES</span></td>
+                </tr>
+                <tr>
+                  <td><strong>VeraCrypt</strong></td>
+                  <td>GitHub Releases API / veracrypt.io</td>
+                  <td>Auto-fetches latest <code class="inline">Debian-13-amd64.deb</code> (1.26.31+)</td>
+                  <td>Re-fetch <code class="inline">.deb</code></td>
+                  <td><span class="status-pill pill-amber">AUTO-FETCH</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Google Chrome Stable</strong></td>
+                  <td>Google Official APT Repo</td>
+                  <td>Scoped keyring <code class="inline">/usr/share/keyrings/google-chrome.gpg</code></td>
+                  <td><code class="inline">apt</code></td>
+                  <td><span class="status-pill pill-green">AUTO-UPDATES</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Brave Browser</strong></td>
+                  <td>Brave DEB822 APT Repo</td>
+                  <td>Official <code class="inline">brave-browser-release.sources</code> + keyring</td>
+                  <td><code class="inline">apt</code></td>
+                  <td><span class="status-pill pill-green">AUTO-UPDATES</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Microsoft Edge Stable</strong></td>
+                  <td>Microsoft Official APT Repo</td>
+                  <td>Scoped keyring <code class="inline">/usr/share/keyrings/microsoft-edge.gpg</code></td>
+                  <td><code class="inline">apt</code></td>
+                  <td><span class="status-pill pill-green">AUTO-UPDATES</span></td>
+                </tr>
+                <tr>
+                  <td><strong>System Python 3.13</strong></td>
+                  <td>Debian 13 APT</td>
+                  <td>Strictly untouched (<code class="inline">/usr/bin/python3</code>)</td>
+                  <td><code class="inline">apt</code></td>
+                  <td><span class="status-pill pill-rose">PROTECTED</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Latest Python 3.15</strong></td>
+                  <td>Astral <code class="inline">uv</code> User Install</td>
+                  <td>Installed as <code class="inline" data-bind-user>uly</code> in <code class="inline">~/.local</code> + PATH wired</td>
+                  <td><code class="inline">uv python upgrade 3.15</code></td>
+                  <td><span class="status-pill pill-cyan">ISOLATED</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- RIGHT TELEMETRY SIDEBAR -->
+      <aside class="sidebar">
+        <div class="widget">
+          <div class="widget-title">
+            <span>BUILD READINESS GAUGE</span>
+            <span id="gaugeStatus" style="color: var(--accent-amber);">STANDBY</span>
+          </div>
+          <div class="ring-wrap">
+            <svg class="ring-svg" viewBox="0 0 76 76" aria-hidden="true">
+              <circle class="ring-bg" cx="38" cy="38" r="32"></circle>
+              <circle class="ring-fg" id="progressRing" cx="38" cy="38" r="32"></circle>
+            </svg>
+            <div class="ring-stats">
+              <div class="big" id="ringPercent">0%</div>
+              <div class="small" id="ringDetail">0 of 9 phases verified</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="widget">
+          <div class="widget-title">
+            <span>POST-BOOT QA PROBES</span>
+            <span id="qaCount">0 / 7</span>
+          </div>
+          <div>
+            <div class="qa-item"><label><input type="checkbox" class="qa-check" data-qa="user" /> <span>Auto-login as <code class="inline" data-bind-user>uly</code> + <code class="inline">libvirt</code>/<code class="inline">kvm</code></span></label></div>
+            <div class="qa-item"><label><input type="checkbox" class="qa-check" data-qa="kern" /> <span>Upgraded kernel active (<code class="inline">uname -r</code>)</span></label></div>
+            <div class="qa-item"><label><input type="checkbox" class="qa-check" data-qa="virt" /> <span><code class="inline">virt-manager</code> + <code class="inline">virtiofsd</code> ready</span></label></div>
+            <div class="qa-item"><label><input type="checkbox" class="qa-check" data-qa="sec" /> <span>KeePassXC + VeraCrypt verified</span></label></div>
+            <div class="qa-item"><label><input type="checkbox" class="qa-check" data-qa="brw" /> <span>Chrome, Brave &amp; Edge versions OK</span></label></div>
+            <div class="qa-item"><label><input type="checkbox" class="qa-check" data-qa="py" /> <span>Python 3.13 intact + 3.15 via <code class="inline">uv</code></span></label></div>
+            <div class="qa-item"><label><input type="checkbox" class="qa-check" data-qa="apt" /> <span>Zero pending <code class="inline">apt</code> updates</span></label></div>
+          </div>
+        </div>
+
+        <div class="widget">
+          <div class="widget-title">
+            <span>TELEMETRY EVENT STREAM</span>
+            <span style="color: var(--accent-emerald);">● LIVE</span>
+          </div>
+          <div class="log-console" id="logConsole" aria-live="polite"></div>
+        </div>
+      </aside>
+    </div>
+
+  </main>
+
+  <!-- RAW EMBEDDED BASH SCRIPT PAYLOAD (100% EXTRACTABLE VIA SED STRAIGHT FROM GITHUB RAW HTML) -->
+  <script type="text/x-shellscript" id="embedded-bash-script">
+# === MX_AUTOBUILD_SCRIPT_START ===
+#!/usr/bin/env bash
+# ==============================================================================
+# MX-25.3 KDE Custom ISO // Ventoy Live Full-Automation Builder
+# Target Base : MX-25.3_KDE_x64.iso (Debian 13 Trixie + AHS)
+# Usage       : sudo bash mx25-3-kde-ventoy-autobuilder.sh [--snapshot-only]
+# Safety      : Never hardcode passwords in GitHub-hosted files; prompted live.
+# ==============================================================================
+set -euo pipefail
+
+# --- [USER-CONFIGURABLE DEFAULTS — SYNCED FROM HTML TELEMETRY DASHBOARD] ---
+DEFAULT_USERNAME="uly"
+ISO_FILENAME="MX-25.3_KDE_custom.iso"
+ISO_OUT_DIR=""                  # Leave blank to select mounted drive interactively
+SNAPSHOT_WORKDIR=""             # Leave blank to auto-select POSIX workdir
+COMPRESSION="zstd"              # zstd | xz | lz4 | gzip
+PYTHON_UV_VERSION="3.15"
+
+INSTALL_VIRT_STACK="true"       # virt-manager, qemu-system-x86, libvirt, virtiofsd, ovmf, swtpm
+INSTALL_SECURITY_APPS="true"    # KeePassXC + VeraCrypt (Debian 13 latest .deb)
+INSTALL_BROWSERS="true"         # Google Chrome, Brave Browser, Microsoft Edge (official APT repos)
+INSTALL_PYTHON_UV="true"        # Side-by-side Python 3.15 via uv (protects system Python 3.13)
+INSTALL_ZFS_DKMS="false"        # Optional: zfsutils-linux + zfs-dkms + kernel headers
+RUN_MX_SNAPSHOT="true"          # Invoke mx-snapshot --cli at the end (Preserve Accounts)
+# --- [END USER-CONFIGURABLE DEFAULTS] ---
+
+SNAPSHOT_ONLY="false"
+for arg in "$@"; do
+  case "$arg" in
+    --snapshot-only) SNAPSHOT_ONLY="true" ;;
+    --help|-h)
+      echo "Usage: sudo bash $0 [--snapshot-only]"
+      echo "  --snapshot-only   Skip apt/app setup and run cleanup + mx-snapshot CLI directly."
+      exit 0
+      ;;
+  esac
+done
+
+# Colors & Telemetry Logging
+C_RESET="\033[0m"
+C_CYAN="\033[1;36m"
+C_GREEN="\033[1;32m"
+C_AMBER="\033[1;33m"
+C_RED="\033[1;31m"
+C_BLUE="\033[1;34m"
+
+log_info()  { echo -e "${C_CYAN}[$(date +%H:%M:%S)] [INFO]${C_RESET} $*"; }
+log_ok()    { echo -e "${C_GREEN}[$(date +%H:%M:%S)] [ OK ]${C_RESET} $*"; }
+log_warn()  { echo -e "${C_AMBER}[$(date +%H:%M:%S)] [WARN]${C_RESET} $*"; }
+log_err()   { echo -e "${C_RED}[$(date +%H:%M:%S)] [FAIL]${C_RESET} $*" >&2; }
+section()   { echo -e "\n${C_BLUE}======================================================================${C_RESET}"; echo -e "${C_CYAN}>>> $*${C_RESET}"; echo -e "${C_BLUE}======================================================================${C_RESET}"; }
+
+# ------------------------------------------------------------------------------
+# PHASE 0: PREFLIGHT TELEMETRY & VENTOY LIVE ENVIRONMENT CHECKS
+# ------------------------------------------------------------------------------
+if [[ "${EUID}" -ne 0 ]]; then
+  log_err "This script must be run as root. Re-run with: sudo bash $0"
+  exit 1
+fi
+
+section "PHASE 00 // PREFLIGHT TELEMETRY & HARDWARE CHECKS"
+
+TOTAL_RAM_MB=$(awk '/MemTotal/ {printf "%d", $2/1024}' /proc/meminfo)
+ROOT_FREE_GB=$(df -BG --output=avail / | tail -n1 | tr -dc '0-9')
+ROOT_FSTYPE=$(df -T --output=fstype / | tail -n1 | xargs)
+RUNNING_KERNEL=$(uname -r)
+
+log_info "Detected RAM          : ${TOTAL_RAM_MB} MB"
+log_info "Root (/) Free Space   : ${ROOT_FREE_GB} GB (FS: ${ROOT_FSTYPE})"
+log_info "Running Live Kernel   : ${RUNNING_KERNEL}"
+if [[ -f /etc/mx-version ]]; then
+  log_info "MX Linux Version      : $(cat /etc/mx-version)"
+else
+  log_warn "/etc/mx-version not found. Ensure you are running on MX-25.3 KDE!"
+fi
+
+if [[ "${ROOT_FREE_GB}" -lt 10 ]]; then
+  log_warn "Root overlay has only ${ROOT_FREE_GB} GB free! Ventoy live upgrades + 3 browsers + KVM need ~10-12 GB RAM/overlay."
+  log_warn "Tip: Make sure your laptop has >=16 GB RAM, or run on a disposable VM / persistent USB."
+  read -rp "Continue anyway? [y/N]: " CONT_LOW_SPACE
+  [[ "${CONT_LOW_SPACE,,}" == "y" ]] || exit 1
+fi
+
+# Collect target username interactively (defaulting to dashboard config)
+read -rp "Enter your custom default username [${DEFAULT_USERNAME}]: " INPUT_USER
+NEW_USER="${INPUT_USER:-$DEFAULT_USERNAME}"
+if ! [[ "${NEW_USER}" =~ ^[a-z_][a-z0-9_-]*$ ]]; then
+  log_err "Invalid Linux username: '${NEW_USER}'. Use lowercase letters, numbers, '-' or '_'."
+  exit 1
+fi
+
+# Helper: Run MX Snapshot with auto-detected newest kernel
+run_snapshot_phase() {
+  section "PHASE 07 // PRE-SNAPSHOT SANITIZATION & CLEAN-ROOM CHECK"
+
+  apt-get autoremove -y
+  apt-get clean
+  rm -f /tmp/veracrypt-*.deb "/home/${NEW_USER}/Downloads/veracrypt-"*.deb /home/demo/Downloads/veracrypt-*.deb 2>/dev/null || true
+
+  # Verify no browser profiles accidentally leaked into user home
+  for prof_dir in \
+    "/home/${NEW_USER}/.config/google-chrome" \
+    "/home/${NEW_USER}/.config/BraveSoftware" \
+    "/home/${NEW_USER}/.config/microsoft-edge"; do
+    if [[ -d "${prof_dir}" ]]; then
+      log_warn "Detected browser profile at ${prof_dir} — removing to keep ISO clean-room."
+      rm -rf "${prof_dir}"
+    fi
+  done
+
+  # Clear shell history for clean snapshot
+  rm -f "/home/${NEW_USER}/.bash_history" /root/.bash_history /home/demo/.bash_history 2>/dev/null || true
+  log_ok "APT caches, temporary installers, and shell histories purged (protected /home/${NEW_USER}/.local)."
+
+  section "PHASE 08 // MX SNAPSHOT CLI ISO PACKAGING (PRESERVE ACCOUNTS)"
+
+  # Auto-detect the newest installed kernel in /boot so Ventoy live session
+  # builds the ISO with today's upgraded kernel WITHOUT needing a reboot!
+  LATEST_VMLINUZ=$(ls -1 /boot/vmlinuz-* 2>/dev/null | sort -V | tail -n1 || true)
+  if [[ -n "${LATEST_VMLINUZ}" ]]; then
+    TARGET_KERNEL=$(basename "${LATEST_VMLINUZ}" | sed 's/^vmlinuz-//')
+  else
+    TARGET_KERNEL="${RUNNING_KERNEL}"
+  fi
+  log_info "Running Live Kernel   : ${RUNNING_KERNEL}"
+  log_info "Target Snapshot Kernel: ${TARGET_KERNEL} (auto-selected newest installed)"
+
+  echo ""
+  log_info "Available block devices & mounted partitions (pick an external drive/partition for ISO output):"
+  lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINT,LABEL
+  echo ""
+
+  if [[ -z "${ISO_OUT_DIR}" ]]; then
+    read -rp "Enter output directory for the final .iso (e.g. /media/demo/EXTERNAL_USB/mx-iso) [/home/snapshot]: " INPUT_OUT
+    ISO_OUT_DIR="${INPUT_OUT:-/home/snapshot}"
+  fi
+  mkdir -p "${ISO_OUT_DIR}"
+
+  OUT_FSTYPE=$(df -T --output=fstype "${ISO_OUT_DIR}" | tail -n1 | xargs)
+  OUT_AVAIL_GB=$(df -BG --output=avail "${ISO_OUT_DIR}" | tail -n1 | tr -dc '0-9')
+  log_info "Output Dir: ${ISO_OUT_DIR} (FS: ${OUT_FSTYPE}, Free: ${OUT_AVAIL_GB} GB)"
+
+  if [[ "${OUT_FSTYPE}" == "vfat" || "${OUT_FSTYPE}" == "fat32" ]]; then
+    log_err "Output directory is FAT32 (${OUT_FSTYPE}) which has a 4 GB max file size limit!"
+    log_err "A custom MX KDE ISO with KVM + 3 browsers is ~4-5 GB. Use exFAT, ext4, or NTFS instead."
+    exit 1
+  fi
+
+  if [[ "${OUT_AVAIL_GB}" -lt 6 ]]; then
+    log_warn "Output directory only has ${OUT_AVAIL_GB} GB free (recommend >= 6 GB)."
+  fi
+
+  # Work directory MUST be a Linux POSIX filesystem (ext4/xfs/btrfs/tmpfs/overlay)
+  if [[ -z "${SNAPSHOT_WORKDIR}" ]]; then
+    if [[ "${OUT_FSTYPE}" =~ ^(ext4|ext3|btrfs|xfs|zfs)$ ]] && [[ "${OUT_AVAIL_GB}" -ge 15 ]]; then
+      SNAPSHOT_WORKDIR="${ISO_OUT_DIR}/mx-snapshot-work"
+    else
+      log_warn "Output FS (${OUT_FSTYPE}) is non-POSIX or tight; MX Snapshot workdir needs a Linux filesystem (ext4/btrfs/xfs) or ample RAM."
+      read -rp "Enter POSIX workdir path (ext4 partition or /tmp/mx-snapshot-work if RAM>=24GB) [/tmp/mx-snapshot-work]: " INPUT_WORK
+      SNAPSHOT_WORKDIR="${INPUT_WORK:-/tmp/mx-snapshot-work}"
+    fi
+  fi
+  mkdir -p "${SNAPSHOT_WORKDIR}"
+  WORK_FSTYPE=$(df -T --output=fstype "${SNAPSHOT_WORKDIR}" | tail -n1 | xargs)
+  if [[ "${WORK_FSTYPE}" =~ ^(vfat|exfat|ntfs|fuseblk)$ ]]; then
+    log_err "Workdir ${SNAPSHOT_WORKDIR} is on ${WORK_FSTYPE}, which breaks Linux symlinks/permissions during snapshot!"
+    log_err "Point SNAPSHOT_WORKDIR to an ext4/btrfs/xfs partition or /tmp/mx-snapshot-work (if laptop has >=24 GB RAM)."
+    exit 1
+  fi
+
+  if [[ "${RUN_MX_SNAPSHOT}" != "true" ]]; then
+    log_info "RUN_MX_SNAPSHOT is disabled. Launch 'MX Tools -> MX Snapshot' manually whenever ready."
+    return 0
+  fi
+
+  if ! command -v mx-snapshot >/dev/null 2>&1; then
+    log_err "mx-snapshot binary not found! Ensure you are running MX Linux."
+    exit 1
+  fi
+
+  echo ""
+  log_warn "ACCOUNT CLEANLINESS CHOICE BEFORE SNAPSHOTTING:"
+  echo "  [1] Build ISO RIGHT NOW via mx-snapshot --cli (Fastest; '${NEW_USER}' is set as default SDDM auto-login user)."
+  echo "  [2] Pause here so you can log out of 'demo', log into '${NEW_USER}' on KDE, run 'sudo userdel -r demo',"
+  echo "      and then finish with: sudo bash $0 --snapshot-only"
+  read -rp "Select option [1/2] (default 1): " SNAP_CHOICE
+  SNAP_CHOICE="${SNAP_CHOICE:-1}"
+
+  if [[ "${SNAP_CHOICE}" == "2" ]]; then
+    log_info "Paused cleanly. After switching to '${NEW_USER}' and removing 'demo', run:"
+    echo "    sudo bash $0 --snapshot-only"
+    exit 0
+  fi
+
+  log_info "Launching mx-snapshot --cli (Preserve Accounts mode, compression=${COMPRESSION}, kernel=${TARGET_KERNEL})..."
+  mx-snapshot --cli \
+    -d "${ISO_OUT_DIR}" \
+    -f "${ISO_FILENAME}" \
+    -w "${SNAPSHOT_WORKDIR}" \
+    -k "${TARGET_KERNEL}" \
+    -z "${COMPRESSION}" \
+    -s \
+    -x Downloads \
+    -x Documents \
+    -x Pictures \
+    -x Videos \
+    -x Music \
+    -x VirtualBox
+
+  rm -rf "${SNAPSHOT_WORKDIR}" 2>/dev/null || true
+  log_ok "Custom ISO successfully written to: ${ISO_OUT_DIR}/${ISO_FILENAME}"
+  ls -lh "${ISO_OUT_DIR}/${ISO_FILENAME}"* 2>/dev/null || true
+}
+
+# Jump straight to snapshot if --snapshot-only was passed
+if [[ "${SNAPSHOT_ONLY}" == "true" ]]; then
+  run_snapshot_phase
+  exit 0
+fi
+
+# ------------------------------------------------------------------------------
+# PHASE 1: CREATE CUSTOM DEFAULT USER ACCOUNT & CONFIGURE SDDM AUTOLOGIN
+# ------------------------------------------------------------------------------
+section "PHASE 01 // CUSTOM DEFAULT USER ACCOUNT (${NEW_USER})"
+
+if id -u "${NEW_USER}" >/dev/null 2>&1; then
+  log_info "User '${NEW_USER}' already exists — updating groups and settings."
+else
+  useradd -m -s /bin/bash -c "${NEW_USER}" "${NEW_USER}"
+  log_ok "Created user account: ${NEW_USER}"
+fi
+
+echo ""
+while true; do
+  read -rsp "Set password for '${NEW_USER}': " USER_PASS1; echo ""
+  read -rsp "Confirm password for '${NEW_USER}': " USER_PASS2; echo ""
+  if [[ -n "${USER_PASS1}" && "${USER_PASS1}" == "${USER_PASS2}" ]]; then
+    echo "${NEW_USER}:${USER_PASS1}" | chpasswd
+    unset USER_PASS1 USER_PASS2
+    log_ok "Password updated for '${NEW_USER}'."
+    break
+  else
+    log_warn "Passwords did not match or were empty. Try again."
+  fi
+done
+
+read -rp "Also change the 'root' password from default 'root'? [y/N]: " CHG_ROOT
+if [[ "${CHG_ROOT,,}" == "y" ]]; then
+  passwd root
+fi
+
+# Seed clean MX/KDE defaults from /etc/skel if home is fresh
+if [[ -d /etc/skel ]]; then
+  cp -rn /etc/skel/. "/home/${NEW_USER}/" 2>/dev/null || true
+  chown -R "${NEW_USER}:${NEW_USER}" "/home/${NEW_USER}"
+fi
+
+# Configure SDDM autologin to boot straight into the custom user on the new ISO
+mkdir -p /etc/sddm.conf.d
+cat > /etc/sddm.conf.d/99-custom-default-user.conf <<EOF
+[Autologin]
+User=${NEW_USER}
+Session=plasma
+Relogin=false
+EOF
+
+# Update legacy /etc/sddm.conf autologin entry if MX wrote demo there
+if [[ -f /etc/sddm.conf ]]; then
+  sed -i "s/^User=demo$/User=${NEW_USER}/" /etc/sddm.conf || true
+fi
+log_ok "Configured SDDM autologin default user -> ${NEW_USER} (Plasma)."
+
+# ------------------------------------------------------------------------------
+# PHASE 2: CORE OS FULL-UPGRADE + VIRTUALIZATION STACK + KEEPASSXC
+# ------------------------------------------------------------------------------
+section "PHASE 02 // CORE OS UPGRADE + KVM/VIRTIOFS + KEEPASSXC + PYTHON TOOLS"
+
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+apt-get full-upgrade -y
+
+BASE_PKGS=(curl gpg ca-certificates jq wget apt-transport-https python3-full python3-venv python3-pip)
+if [[ "${INSTALL_VIRT_STACK}" == "true" ]]; then
+  BASE_PKGS+=(virt-manager qemu-system-x86 libvirt-daemon-system libvirt-clients virtiofsd bridge-utils ovmf swtpm swtpm-tools)
+fi
+if [[ "${INSTALL_SECURITY_APPS}" == "true" ]]; then
+  BASE_PKGS+=(keepassxc)
+fi
+
+apt-get install -y "${BASE_PKGS[@]}"
+
+# Dual-init safeguard: ensure libvirt SysV init script if running sysvinit
+if [[ ! -d /run/systemd/system ]] && [[ "${INSTALL_VIRT_STACK}" == "true" ]]; then
+  if [[ ! -f /etc/init.d/libvirtd ]]; then
+    apt-get install -y libvirt-daemon-system-sysv || log_warn "libvirt-daemon-system-sysv not needed or unavailable."
+  fi
+fi
+
+# Optional ZFS + DKMS support
+if [[ "${INSTALL_ZFS_DKMS}" == "true" ]]; then
+  log_info "Installing optional ZFS + DKMS stack..."
+  apt-get install -y dkms "linux-headers-${RUNNING_KERNEL}" zfs-dkms zfsutils-linux || apt-get --fix-broken install -y
+fi
+
+# Add custom user to all existing MX desktop + virtualization groups
+DESIRED_GROUPS=(sudo adm cdrom floppy audio dip video plugdev users netdev lpadmin scanner libvirt kvm)
+EXISTING_GROUPS=()
+for grp in "${DESIRED_GROUPS[@]}"; do
+  if getent group "${grp}" >/dev/null 2>&1; then
+    EXISTING_GROUPS+=("${grp}")
+  fi
+done
+GROUP_CSV=$(IFS=,; echo "${EXISTING_GROUPS[*]}")
+usermod -aG "${GROUP_CSV}" "${NEW_USER}"
+log_ok "Added '${NEW_USER}' to groups: ${GROUP_CSV}"
+
+# Ensure future created users also inherit libvirt and kvm groups
+if [[ -f /etc/adduser.conf ]]; then
+  sed -i 's/^#\?ADD_EXTRA_GROUPS=.*/ADD_EXTRA_GROUPS=1/' /etc/adduser.conf
+  if grep -q '^EXTRA_GROUPS=' /etc/adduser.conf; then
+    sed -i 's/^EXTRA_GROUPS=.*/EXTRA_GROUPS="dialout cdrom floppy audio video plugdev users netdev libvirt kvm"/' /etc/adduser.conf
+  else
+    echo 'EXTRA_GROUPS="dialout cdrom floppy audio video plugdev users netdev libvirt kvm"' >> /etc/adduser.conf
+  fi
+fi
+
+if [[ "${INSTALL_VIRT_STACK}" == "true" ]] && command -v virsh >/dev/null 2>&1; then
+  if [[ -d /run/systemd/system ]]; then
+    systemctl enable libvirtd 2>/dev/null || true
+    systemctl start libvirtd 2>/dev/null || true
+  elif [[ -x /etc/init.d/libvirtd ]]; then
+    /etc/init.d/libvirtd start || true
+  fi
+  virsh net-autostart default 2>/dev/null || log_warn "Default libvirt network autostart will activate on next boot."
+fi
+
+# ------------------------------------------------------------------------------
+# PHASE 3: VERACRYPT (LATEST OFFICIAL DEBIAN 13 AMD64 .DEB)
+# ------------------------------------------------------------------------------
+if [[ "${INSTALL_SECURITY_APPS}" == "true" ]]; then
+  section "PHASE 03 // VERACRYPT (OFFICIAL DEBIAN 13 PACKAGE)"
+  VC_DEB="/tmp/veracrypt-debian13-amd64.deb"
+
+  # Check if user already pre-downloaded VeraCrypt into Downloads
+  LOCAL_VC=$(find /home/demo/Downloads "/home/${NEW_USER}/Downloads" -maxdepth 1 -name "veracrypt-*-Debian-13-amd64.deb" 2>/dev/null | head -n1 || true)
+  if [[ -n "${LOCAL_VC}" ]]; then
+    log_info "Using local VeraCrypt package: ${LOCAL_VC}"
+    cp "${LOCAL_VC}" "${VC_DEB}"
+  else
+    log_info "Querying official VeraCrypt GitHub Releases API for latest Debian 13 GUI .deb..."
+    VC_URL=$(curl -fsSL "https://api.github.com/repos/veracrypt/VeraCrypt/releases/latest" \
+      | jq -r '.assets[] | select(.name | test("^veracrypt-[0-9].*-Debian-13-amd64\\.deb$")) | .browser_download_url' \
+      | head -n1 || true)
+
+    # Fallback: scrape official veracrypt.io Downloads page
+    if [[ -z "${VC_URL}" ]]; then
+      log_warn "GitHub API lookup empty — falling back to veracrypt.io/en/Downloads.html..."
+      VC_URL=$(curl -fsSL "https://veracrypt.io/en/Downloads.html" \
+        | grep -oE 'https://[^"]+veracrypt-[0-9][^"]*-Debian-13-amd64\.deb' \
+        | grep -v 'console' | head -n1 || true)
+    fi
+
+    if [[ -n "${VC_URL}" ]]; then
+      log_info "Downloading: ${VC_URL}"
+      curl -fSLo "${VC_DEB}" "${VC_URL}"
+    else
+      log_warn "Could not auto-resolve VeraCrypt download URL. Skipping VeraCrypt (install manually later)."
+    fi
+  fi
+
+  if [[ -f "${VC_DEB}" ]]; then
+    apt-get install -y "${VC_DEB}"
+    rm -f "${VC_DEB}"
+    log_ok "VeraCrypt installed: $(veracrypt --version 2>/dev/null || echo 'OK')"
+  fi
+fi
+
+# ------------------------------------------------------------------------------
+# PHASE 4 & 5: BROWSERS (CHROME, BRAVE, MICROSOFT EDGE — OFFICIAL APT REPOS)
+# ------------------------------------------------------------------------------
+if [[ "${INSTALL_BROWSERS}" == "true" ]]; then
+  section "PHASE 04-05 // GOOGLE CHROME, BRAVE & MICROSOFT EDGE (OFFICIAL REPOS)"
+
+  install -d -m 0755 /usr/share/keyrings
+
+  # 1) Google Chrome Stable
+  log_info "Configuring Google Chrome official APT repository..."
+  curl -fsSL https://dl.google.com/linux/linux_signing_key.pub \
+    | gpg --dearmor --yes -o /usr/share/keyrings/google-chrome.gpg
+  cat > /etc/apt/sources.list.d/google-chrome.list <<'EOF'
+deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.gpg] https://dl.google.com/linux/chrome/deb/ stable main
+EOF
+
+  # 2) Brave Browser (Official DEB822 Repo)
+  log_info "Configuring Brave Browser official DEB822 APT repository..."
+  curl -fsSLo /usr/share/keyrings/brave-browser-archive-keyring.gpg \
+    https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
+  curl -fsSLo /etc/apt/sources.list.d/brave-browser-release.sources \
+    https://brave-browser-apt-release.s3.brave.com/brave-browser.sources
+
+  # 3) Microsoft Edge Stable
+  log_info "Configuring Microsoft Edge official APT repository..."
+  curl -fsSL https://packages.microsoft.com/keys/microsoft.asc \
+    | gpg --dearmor --yes -o /usr/share/keyrings/microsoft-edge.gpg
+  cat > /etc/apt/sources.list.d/microsoft-edge.list <<'EOF'
+deb [arch=amd64 signed-by=/usr/share/keyrings/microsoft-edge.gpg] https://packages.microsoft.com/repos/edge stable main
+EOF
+
+  apt-get update
+  apt-get install -y google-chrome-stable brave-browser microsoft-edge-stable
+
+  # Prevent duplicate repo files if browser postinst scripts created legacy entries
+  log_ok "Browsers installed cleanly (NOT launched — clean-room /home preserved)."
+fi
+
+# ------------------------------------------------------------------------------
+# PHASE 6: SIDE-BY-SIDE LATEST PYTHON VIA UV (PROTECTING SYSTEM PYTHON 3.13)
+# ------------------------------------------------------------------------------
+if [[ "${INSTALL_PYTHON_UV}" == "true" ]]; then
+  section "PHASE 06 // ISOLATED PYTHON ${PYTHON_UV_VERSION} VIA UV FOR '${NEW_USER}'"
+
+  sudo -u "${NEW_USER}" -H bash -lc "
+    set -euo pipefail
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+    export PATH=\"\$HOME/.local/bin:\$PATH\"
+    uv python install ${PYTHON_UV_VERSION}
+  "
+
+  # Ensure ~/.local/bin is on PATH for login and interactive shells
+  for rcfile in "/home/${NEW_USER}/.bashrc" "/home/${NEW_USER}/.profile"; do
+    touch "${rcfile}"
+    if ! grep -q '\.local/bin' "${rcfile}"; then
+      echo 'export PATH="$HOME/.local/bin:$PATH"' >> "${rcfile}"
+    fi
+    chown "${NEW_USER}:${NEW_USER}" "${rcfile}"
+  done
+
+  SYS_PY=$(/usr/bin/python3 --version)
+  UV_PY=$(sudo -u "${NEW_USER}" -H bash -lc "export PATH=\"\$HOME/.local/bin:\$PATH\"; python${PYTHON_UV_VERSION} --version 2>/dev/null || uv python find ${PYTHON_UV_VERSION}")
+  log_ok "System Python untouched: ${SYS_PY}"
+  log_ok "User Isolated Python   : ${UV_PY}"
+fi
+
+# ------------------------------------------------------------------------------
+# PHASE 7-8: CLEANUP & AUTOMATED MX SNAPSHOT
+# ------------------------------------------------------------------------------
+run_snapshot_phase
+
+# ------------------------------------------------------------------------------
+# PHASE 9: FINAL TELEMETRY VERIFICATION SUMMARY
+# ------------------------------------------------------------------------------
+section "PHASE 09 // FINAL BUILD TELEMETRY SUMMARY"
+echo "Default User       : ${NEW_USER} ($(id -Gn "${NEW_USER}"))"
+echo "System Python      : $(/usr/bin/python3 --version 2>/dev/null || echo 'N/A')"
+echo "Isolated Python    : $(sudo -u "${NEW_USER}" -H bash -lc "export PATH=\"\$HOME/.local/bin:\$PATH\"; python${PYTHON_UV_VERSION} --version 2>/dev/null" || echo 'N/A')"
+echo "virt-manager       : $(which virt-manager 2>/dev/null || echo 'N/A')"
+echo "virtiofsd          : $(virtiofsd --version 2>/dev/null | head -n1 || echo 'N/A')"
+echo "KeePassXC          : $(keepassxc --version 2>/dev/null || echo 'N/A')"
+echo "VeraCrypt          : $(veracrypt --version 2>/dev/null || echo 'N/A')"
+echo "Google Chrome      : $(google-chrome --version 2>/dev/null || echo 'N/A')"
+echo "Brave Browser      : $(brave-browser --version 2>/dev/null || echo 'N/A')"
+echo "Microsoft Edge     : $(microsoft-edge-stable --version 2>/dev/null || echo 'N/A')"
+echo "Pending Upgrades   : $(apt list --upgradable 2>/dev/null | tail -n +2 | wc -l) packages"
+log_ok "All automated stages complete! Test the generated ISO in a VM or copy it directly onto your Ventoy USB."
+# === MX_AUTOBUILD_SCRIPT_END ===
+  </script>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'mx253_ventoy_autobuild_telemetry_v2';
+      const TOTAL_STEPS = 9;
+      const RING_CIRC = 2 * Math.PI * 32;
+
+      const rawBaseScript = document.getElementById('embedded-bash-script').textContent.trim();
+
+      const state = loadState();
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return {
+          steps: {},
+          qa: {},
+          theme: 'dark',
+          cfg: {
+            user: 'uly',
+            iso: 'MX-25.3_KDE_custom.iso',
+            outDir: '',
+            workDir: '',
+            comp: 'zstd',
+            virt: true,
+            sec: true,
+            brw: true,
+            py: true,
+            zfs: false,
+            snap: true
+          }
+        };
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      const logConsole = document.getElementById('logConsole');
+      function logEvent(msg, level = 'info') {
+        const ts = new Date().toTimeString().split(' ')[0];
+        const div = document.createElement('div');
+        div.className = 'log-entry';
+        const cls = level === 'ok' ? 'log-ok' : level === 'warn' ? 'log-warn' : 'log-info';
+        div.innerHTML = `<span class="log-ts">[${ts}]</span> <span class="${cls}">${msg}</span>`;
+        logConsole.appendChild(div);
+        logConsole.scrollTop = logConsole.scrollHeight;
+      }
+
+      function updateClock() {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        document.getElementById('liveClock').textContent =
+          `LOCAL ${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // Theme toggle
+      const themeToggle = document.getElementById('themeToggle');
+      function applyTheme() {
+        const light = state.theme === 'light';
+        document.body.classList.toggle('light-theme', light);
+        themeToggle.textContent = light ? '☾ DARK' : '☀ LIGHT';
+      }
+      applyTheme();
+      themeToggle.addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+        saveState();
+        logEvent(`Theme switched to ${state.theme.toUpperCase()}.`);
+      });
+
+      // Build dynamically configured script from embedded baseline
+      function buildConfiguredScript() {
+        const c = state.cfg;
+        const safe = (v) => String(v || '').replace(/"/g, '\\"');
+        let s = rawBaseScript;
+        s = s.replace(/^DEFAULT_USERNAME=".*"$/m, `DEFAULT_USERNAME="${safe(c.user || 'uly')}"`);
+        s = s.replace(/^ISO_FILENAME=".*"$/m, `ISO_FILENAME="${safe(c.iso || 'MX-25.3_KDE_custom.iso')}"`);
+        s = s.replace(/^ISO_OUT_DIR=".*"(.*)$/m, `ISO_OUT_DIR="${safe(c.outDir)}"$1`);
+        s = s.replace(/^SNAPSHOT_WORKDIR=".*"(.*)$/m, `SNAPSHOT_WORKDIR="${safe(c.workDir)}"$1`);
+        s = s.replace(/^COMPRESSION=".*"(.*)$/m, `COMPRESSION="${safe(c.comp || 'zstd')}"$1`);
+        s = s.replace(/^INSTALL_VIRT_STACK=".*"(.*)$/m, `INSTALL_VIRT_STACK="${c.virt ? 'true' : 'false'}"$1`);
+        s = s.replace(/^INSTALL_SECURITY_APPS=".*"(.*)$/m, `INSTALL_SECURITY_APPS="${c.sec ? 'true' : 'false'}"$1`);
+        s = s.replace(/^INSTALL_BROWSERS=".*"(.*)$/m, `INSTALL_BROWSERS="${c.brw ? 'true' : 'false'}"$1`);
+        s = s.replace(/^INSTALL_PYTHON_UV=".*"(.*)$/m, `INSTALL_PYTHON_UV="${c.py ? 'true' : 'false'}"$1`);
+        s = s.replace(/^INSTALL_ZFS_DKMS=".*"(.*)$/m, `INSTALL_ZFS_DKMS="${c.zfs ? 'true' : 'false'}"$1`);
+        s = s.replace(/^RUN_MX_SNAPSHOT=".*"(.*)$/m, `RUN_MX_SNAPSHOT="${c.snap ? 'true' : 'false'}"$1`);
+        return s + '\n';
+      }
+
+      // Bind Configurator Inputs
+      const els = {
+        user: document.getElementById('cfgUser'),
+        iso: document.getElementById('cfgIso'),
+        outDir: document.getElementById('cfgOutDir'),
+        workDir: document.getElementById('cfgWorkDir'),
+        comp: document.getElementById('cfgComp'),
+        virt: document.getElementById('togVirt'),
+        sec: document.getElementById('togSec'),
+        brw: document.getElementById('togBrw'),
+        py: document.getElementById('togPy'),
+        zfs: document.getElementById('togZfs'),
+        snap: document.getElementById('togSnap')
+      };
+
+      function loadCfgToUi() {
+        const c = state.cfg;
+        els.user.value = c.user;
+        els.iso.value = c.iso;
+        els.outDir.value = c.outDir;
+        els.workDir.value = c.workDir;
+        els.comp.value = c.comp;
+        els.virt.checked = !!c.virt;
+        els.sec.checked = !!c.sec;
+        els.brw.checked = !!c.brw;
+        els.py.checked = !!c.py;
+        els.zfs.checked = !!c.zfs;
+        els.snap.checked = !!c.snap;
+      }
+
+      function syncAllFromCfg() {
+        const c = state.cfg;
+        const u = (c.user || 'uly').trim() || 'uly';
+        const iso = (c.iso || 'MX-25.3_KDE_custom.iso').trim() || 'MX-25.3_KDE_custom.iso';
+        document.getElementById('kpiUserDisplay').textContent = u;
+        document.querySelectorAll('[data-bind-user]').forEach(el => el.textContent = u);
+        document.querySelectorAll('[data-bind-iso]').forEach(el => el.textContent = iso);
+        document.getElementById('liveScriptPreview').textContent = buildConfiguredScript();
+      }
+
+      loadCfgToUi();
+      syncAllFromCfg();
+
+      Object.entries(els).forEach(([key, el]) => {
+        const evt = el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input';
+        el.addEventListener(evt, () => {
+          state.cfg[key] = el.type === 'checkbox' ? el.checked : el.value;
+          saveState();
+          syncAllFromCfg();
+        });
+      });
+
+      // Download .sh Script
+      function downloadScript() {
+        const scriptBody = buildConfiguredScript();
+        const blob = new Blob([scriptBody], { type: 'text/x-shellscript;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'mx25-3-kde-ventoy-autobuilder.sh';
+        a.click();
+        URL.revokeObjectURL(url);
+        logEvent('Downloaded configured mx25-3-kde-ventoy-autobuilder.sh.', 'ok');
+      }
+
+      ['btnDownloadSh', 'topDownloadSh', 'heroDownloadSh'].forEach(id => {
+        document.getElementById(id).addEventListener('click', downloadScript);
+      });
+
+      // Metrics & Checkboxes
+      function updateMetrics() {
+        let done = 0;
+        document.querySelectorAll('[data-step-check]').forEach(cb => {
+          const n = cb.dataset.stepCheck;
+          const ok = !!state.steps[n];
+          cb.checked = ok;
+          const card = document.querySelector(`.step-card[data-step="${n}"]`);
+          if (card) card.classList.toggle('completed', ok);
+          if (ok) done++;
+        });
+
+        const pct = Math.round((done / TOTAL_STEPS) * 100);
+        document.getElementById('kpiStepsBadge').textContent = `${done} / ${TOTAL_STEPS}`;
+        document.getElementById('kpiPercent').textContent = `${pct}%`;
+        document.getElementById('kpiProgressBar').style.width = `${pct}%`;
+        document.getElementById('ringPercent').textContent = `${pct}%`;
+        document.getElementById('ringDetail').textContent = `${done} of ${TOTAL_STEPS} phases verified`;
+
+        const ring = document.getElementById('progressRing');
+        ring.style.strokeDasharray = RING_CIRC;
+        ring.style.strokeDashoffset = RING_CIRC * (1 - pct / 100);
+
+        const gs = document.getElementById('gaugeStatus');
+        if (pct === 100) { gs.textContent = 'ISO READY'; gs.style.color = 'var(--accent-emerald)'; }
+        else if (pct > 0) { gs.textContent = 'BUILDING'; gs.style.color = 'var(--accent-cyan)'; }
+        else { gs.textContent = 'STANDBY'; gs.style.color = 'var(--accent-amber)'; }
+
+        let qaDone = 0;
+        const qaBoxes = document.querySelectorAll('.qa-check');
+        qaBoxes.forEach(cb => {
+          cb.checked = !!state.qa[cb.dataset.qa];
+          if (cb.checked) qaDone++;
+        });
+        document.getElementById('qaCount').textContent = `${qaDone} / ${qaBoxes.length}`;
+      }
+
+      document.querySelectorAll('[data-step-check]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          state.steps[cb.dataset.stepCheck] = cb.checked;
+          saveState();
+          updateMetrics();
+          logEvent(`Phase 0${cb.dataset.stepCheck} -> ${cb.checked ? 'COMPLETE' : 'PENDING'}.`, cb.checked ? 'ok' : 'warn');
+        });
+      });
+
+      document.querySelectorAll('.qa-check').forEach(cb => {
+        cb.addEventListener('change', () => {
+          state.qa[cb.dataset.qa] = cb.checked;
+          saveState();
+          updateMetrics();
+          logEvent(`QA [${cb.dataset.qa.toUpperCase()}] -> ${cb.checked ? 'PASS' : 'CLEARED'}.`, cb.checked ? 'ok' : 'warn');
+        });
+      });
+
+      updateMetrics();
+
+      // Copy buttons
+      document.querySelectorAll('[data-copy-target]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.copyTarget;
+          const el = document.getElementById(id);
+          if (!el) return;
+          const text = el.textContent;
+          try { await navigator.clipboard.writeText(text); }
+          catch (err) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          const orig = btn.textContent;
+          btn.textContent = 'COPIED ✓';
+          btn.classList.add('copied');
+          logEvent(`Copied payload (${id}) to clipboard.`, 'ok');
+          setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1600);
+        });
+      });
+
+      // Tabs
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const viewGroups = document.querySelectorAll('[data-view-group]');
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const view = btn.dataset.view;
+          tabBtns.forEach(b => b.classList.toggle('active', b === btn));
+          viewGroups.forEach(sec => {
+            sec.classList.toggle('hidden-section', !(view === 'all' || sec.dataset.viewGroup === view));
+          });
+          logEvent(`View switched -> ${view.toUpperCase()}.`);
+        });
+      });
+
+      // Package Filter
+      document.getElementById('pkgSearch').addEventListener('input', (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        document.querySelectorAll('#pkgTable tbody tr').forEach(tr => {
+          tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+        });
+      });
+
+      // Reset
+      document.getElementById('resetProgress').addEventListener('click', () => {
+        if (!confirm('Reset phase checkboxes and QA probes?')) return;
+        state.steps = {};
+        state.qa = {};
+        saveState();
+        updateMetrics();
+        logEvent('Telemetry progress reset.', 'warn');
+      });
+
+      // Export Report
+      document.getElementById('exportReport').addEventListener('click', () => {
+        const lines = [
+          'MX-25.3 KDE VENTOY AUTO-BUILDER // TELEMETRY REPORT',
+          `Timestamp: ${new Date().toISOString()}`,
+          `Default User: ${state.cfg.user}`,
+          `Output ISO: ${state.cfg.iso}`,
+          `Compression: ${state.cfg.comp}`,
+          '',
+          '--- PIPELINE PHASES ---'
+        ];
+        for (let i = 1; i <= TOTAL_STEPS; i++) {
+          const t = document.querySelector(`.step-card[data-step="${i}"] .step-title`)?.textContent.trim() || `Step ${i}`;
+          lines.push(`[${state.steps[i] ? 'DONE' : 'TODO'}] Phase 0${i}: ${t}`);
+        }
+        lines.push('', '--- QA PROBES ---');
+        document.querySelectorAll('.qa-check').forEach(cb => {
+          lines.push(`[${cb.checked ? 'PASS' : 'PEND'}] ${cb.parentElement.textContent.trim()}`);
+        });
+        const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `mx25-3-ventoy-report-${new Date().toISOString().slice(0,10)}.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+        logEvent('Exported telemetry status report (.txt).', 'ok');
+      });
+
+      logEvent('Ventoy Full-Automation Telemetry Console initialized.', 'ok');
+      logEvent('Embedded Bash engine loaded & sed-extractable from GitHub raw HTML.', 'info');
+      logEvent('Guardrail: System Python 3.13 locked; uv targets 3.15 under custom user.', 'warn');
+    })();
+  </script>
+</body>
+</html>
